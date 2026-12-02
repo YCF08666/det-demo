@@ -104,6 +104,9 @@ body{
   overflow-y:auto; display:flex; flex-direction:column; gap:22px;
 }
 .cap{font-size:14px; color:var(--muted); letter-spacing:.18em; margin-bottom:9px}
+.caprow{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:9px}
+.caprow .cap{margin-bottom:0}
+.eig{font-family:Georgia,serif; font-size:12.5px; color:var(--muted); letter-spacing:.02em; white-space:nowrap}
 .block{flex:0 0 auto}
 
 .matrix{
@@ -148,6 +151,21 @@ input[type=range]:active::-webkit-slider-thumb{background:var(--ink)}
 .badge.flip{color:var(--blue)}
 .badge.zero{color:var(--red)}
 
+/* ---- det 标尺：左半边是负值区（翻面） ---- */
+.gauge{position:relative; height:30px; margin-top:8px}
+.g-track{position:absolute; left:0; right:0; top:9px; height:1px; background:var(--muted); opacity:.28}
+.g-neg{position:absolute; left:0; width:50%; top:9px; height:1px; background:var(--blue); opacity:.55}
+.g-zero{position:absolute; left:50%; top:5px; width:1px; height:9px; background:var(--muted); opacity:.7}
+.g-mark{
+  position:absolute; top:1px; width:0; height:0;
+  border-left:5.5px solid transparent; border-right:5.5px solid transparent;
+  border-top:8px solid var(--ink); transform:translateX(-50%);
+}
+.g-mark.neg{border-top-color:var(--blue)}
+.g-scale{position:absolute; left:0; right:0; top:15px; font-family:Georgia,serif; font-size:10.5px; color:var(--muted); line-height:1}
+.g-scale .g-c{position:absolute; left:50%; transform:translateX(-50%)}
+.g-scale .g-r{position:absolute; right:0}
+
 .metrics{display:flex; flex-direction:column; gap:7px; border-top:1px dashed var(--grid); padding-top:14px}
 .metric{display:flex; justify-content:space-between; align-items:baseline; font-size:15.5px; color:var(--muted)}
 .metric b{font-family:Georgia,serif; font-size:19px; font-weight:400; color:var(--ink)}
@@ -174,11 +192,36 @@ input[type=range]:active::-webkit-slider-thumb{background:var(--ink)}
 }
 .preset:hover{border-color:var(--ink); background:rgba(46,42,38,.035)}
 .preset.active{border-style:solid; border-color:var(--ink)}
-.tip{
-  margin:auto 0 0; font-size:14px; color:var(--muted); line-height:1.95;
-  border-left:2px dashed var(--grid); padding-left:11px;
+/* ---- 解读卡：贴着行列式，用一句话说清现在发生了什么 ---- */
+.explain{
+  border-left:2px solid var(--ink);
+  background:rgba(46,42,38,.03);
+  padding:9px 12px 10px;
 }
-.tip b{font-family:Georgia,serif; font-weight:400; color:var(--ink); font-style:italic}
+.ex-name{font-size:17.5px; letter-spacing:.03em; color:var(--ink); margin-bottom:5px}
+.ex-text{font-size:14px; line-height:1.85; color:var(--muted); min-height:3.4em}
+
+/* ---- 任务点 ---- */
+.tasks{margin-top:auto; border-top:1px dashed var(--grid); padding-top:14px}
+.taskhead{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px}
+.taskhead .cap{margin-bottom:0}
+.tcount{font-family:Georgia,serif; font-size:13px; color:var(--muted); letter-spacing:.06em}
+.tasklist{display:grid; grid-template-columns:1fr 1fr; gap:8px 14px}
+.task{display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--muted); line-height:1.35}
+.task .tick{
+  width:13px; height:13px; flex:0 0 auto; position:relative;
+  border:1.2px solid rgba(107,99,87,.42); border-radius:2px;
+  transition:background .18s ease, border-color .18s ease;
+}
+.task.on{color:var(--ink)}
+.task.on .tick{border-color:var(--ink); background:var(--ink)}
+.task.on .tick::after{
+  content:""; position:absolute; left:3.5px; top:1px; width:4px; height:7px;
+  border-right:1.6px solid var(--paper); border-bottom:1.6px solid var(--paper);
+  transform:rotate(42deg);
+}
+.taskmini{display:none; font-size:13px; color:var(--muted); line-height:1.6}
+
 .panel .hint{margin-top:12px; padding-top:0; font-size:12.5px; line-height:1.8}
 
 /* ============================================================
@@ -189,22 +232,53 @@ input[type=range]:active::-webkit-slider-thumb{background:var(--ink)}
   .panel{border-left:none; border-top:1px dashed var(--grid)}
   .matrix span{font-size:23px}
 }
-/* 矮屏（1080p 以下）：面板压缩，保证一屏放得下 */
-@media (max-height:900px){
-  .panel{padding:18px 22px 14px; gap:13px}
-  .cap{font-size:12.5px; margin-bottom:6px}
-  .matrix{padding:4px 16px}
-  .matrix span{font-size:24px}
-  .knobs{gap:10px 18px; margin-top:12px}
-  .formula{font-size:14px; line-height:1.8; padding:8px 11px}
-  .detnum{font-size:28px}
-  .badge{font-size:12px; padding:3px 8px}
-  .metric{font-size:14px}
-  .metric b{font-size:17px}
-  .btn{font-size:15px; padding:9px 10px}
-  .preset{font-size:13.5px; padding:7px 5px}
-  .tip{font-size:13px; line-height:1.8}
+/* 1080p 及以下的窗口：整体压缩，任务点保留 */
+@media (max-height:1000px){
+  .panel{padding:16px 20px 12px; gap:12px}
+  .cap{font-size:12px; margin-bottom:5px}
+  .matrix{padding:3px 14px}
+  .matrix span{font-size:23px}
+  .knobs{gap:9px 16px; margin-top:10px}
+  .formula{font-size:13.5px; line-height:1.7; padding:7px 10px}
+  .detnum{font-size:26px}
+  .badge{font-size:11.5px; padding:3px 7px}
+  .metric{font-size:13.5px}
+  .metric b{font-size:16px}
+  .btn{font-size:14.5px; padding:8px 9px}
+  .preset{font-size:13px; padding:6px 4px}
+  .ex-name{font-size:15px}
+  .ex-text{font-size:13px; line-height:1.75; min-height:0}
+  .explain{padding:7px 10px 8px}
+  .eig{font-size:11.5px}
+  .task{gap:6px; font-size:12.5px}
+  .tasklist{gap:6px 10px}
   .panel .hint{display:none}
+}
+/* 更矮的笔记本屏：任务点折叠成一行 */
+@media (max-height:860px){
+  .tasklist{display:none}
+  .taskmini{display:block}
+  .taskhead{display:none}
+  .tasks{border-top:none; padding-top:0}
+  .gauge{display:none}
+  .panel{padding-bottom:8px}
+  .taskmini{font-size:12.5px}
+}
+
+/* 2K 及以上的大屏：整体放大一档，画面更饱满 */
+@media (min-height:1250px){
+  .panel{gap:26px}
+  .matrix span{font-size:34px}
+  .knobs{gap:22px 22px; margin-top:24px}
+  .formula{font-size:17px; line-height:2.05}
+  .detnum{font-size:40px}
+  .btn{font-size:18px; padding:12px}
+  .preset{font-size:15px; padding:10px}
+  .ex-name{font-size:19px}
+  .ex-text{font-size:14.5px; min-height:3.6em}
+  .eig{font-size:13.5px}
+  .task{font-size:14px}
+  .tcount{font-size:14px}
 }
 @media (max-width:640px){
   #intro{padding:6vh 7vw}
@@ -242,7 +316,10 @@ input[type=range]:active::-webkit-slider-thumb{background:var(--ink)}
 
   <aside class="panel">
     <div class="block">
-      <div class="cap">变 换 矩 阵</div>
+      <div class="caprow">
+        <span class="cap">变 换 矩 阵</span>
+        <span class="eig" id="eig" title="特征值">λ 1.88 · 0.92</span>
+      </div>
       <div class="matrix" aria-hidden="true">
         <span id="ca">1.50</span><span id="cb">1.10</span>
         <span id="cc">0.20</span><span id="cd">1.30</span>
@@ -266,6 +343,21 @@ input[type=range]:active::-webkit-slider-thumb{background:var(--ink)}
         <span class="detnum" id="detval">1.86</span>
         <span class="badge ok" id="badge">保持定向 · 可逆</span>
       </div>
+      <div class="gauge" aria-hidden="true">
+        <div class="g-track"></div>
+        <div class="g-neg"></div>
+        <div class="g-zero"></div>
+        <div class="g-mark" id="gMark"></div>
+        <div class="g-scale"><span class="g-l">−4</span><span class="g-c">0</span><span class="g-r">+4</span></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="cap">此 刻 的 变 换</div>
+      <div class="explain">
+        <div class="ex-name" id="exName">一般线性变换</div>
+        <div class="ex-text" id="exText">面积变成原来的 1.73 倍；定向不变。</div>
+      </div>
     </div>
 
     <div class="block metrics">
@@ -280,7 +372,14 @@ input[type=range]:active::-webkit-slider-thumb{background:var(--ink)}
 
     <div class="presets" id="presets"></div>
 
-    <p class="tip">试试把 <b>det</b> 拖到 0：平行四边形会塌成一条线，面积归零，变换不再可逆。</p>
+    <div class="tasks">
+      <div class="taskhead">
+        <span class="cap">任 务 点</span>
+        <span class="tcount" id="tcount">0 / 7</span>
+      </div>
+      <div class="tasklist" id="tasklist"></div>
+      <div class="taskmini" id="taskmini">任务 0/7</div>
+    </div>
 
     <p class="hint">空格 播放 · R 重置 · 1–4 预设 · Esc 返回</p>
   </aside>
@@ -328,6 +427,9 @@ input[type=range]:active::-webkit-slider-thumb{background:var(--ink)}
   var sliderEls = { a: $('sa'), b: $('sb'), c: $('sc'), d: $('sd') };
   var formulaEl = $('formula'), detEl = $('detval'), badgeEl = $('badge');
   var areaEl = $('area'), angleEl = $('angle'), presetsEl = $('presets');
+  var exNameEl = $('exName'), exTextEl = $('exText');
+  var taskListEl = $('tasklist'), tcountEl = $('tcount'), taskMiniEl = $('taskmini');
+  var gMarkEl = $('gMark'), eigEl = $('eig');
 
   /* ---------------- 状态 ---------------- */
   var M = { a: 1, b: 0, c: 0, d: 1 };   // 当前矩阵
@@ -342,7 +444,7 @@ input[type=range]:active::-webkit-slider-thumb{background:var(--ink)}
 
   function fmt(x) {
     if (Math.abs(x) < 0.005) x = 0;
-    return x.toFixed(2);
+    return x.toFixed(2).replace('-', '−');
   }
 
   function applyM(x, y) {
@@ -607,6 +709,147 @@ input[type=range]:active::-webkit-slider-thumb{background:var(--ink)}
     draw();
   }
 
+  /* ---------------- 解读卡 / 任务点 ---------------- */
+  var EPS = 0.015;
+  var lastExplain = { key: null, text: '', at: 0 };
+  var lastTaskState = [];
+  var lastCount = '';
+  var lastMini = '';
+  var lastEig = '';
+  var lastGauge = -999;
+  var lastNeg = null;
+  var taskEls = [];
+
+  var TASKS = [
+    { id: 'area', label: '保面积', test: function (m, det) { return Math.abs(det - 1) < 0.02; } },
+    { id: 'flip', label: '翻面',   test: function (m, det) { return det < -0.02; } },
+    { id: 'flat', label: '降维',   test: function (m, det) { return Math.abs(det) < 0.02; } },
+    { id: 'zoom', label: '放大',   test: function (m, det) { return Math.abs(det) >= 3; } },
+    { id: 'sym',  label: '对称',   test: function (m) { return Math.abs(m.b - m.c) < 0.02; } },
+    { id: 'diag', label: '纯缩放', test: function (m) { return Math.abs(m.b) < 0.02 && Math.abs(m.c) < 0.02; } },
+    { id: 'rot',  label: '旋转',   test: function (m, det) { return Math.abs(det - 1) < 0.02 && Math.abs(m.a - m.d) < 0.02 && Math.abs(m.b + m.c) < 0.02; } }
+  ];
+
+  function near(x, y) { return Math.abs(x - y) < EPS; }
+  function near0(x) { return Math.abs(x) < EPS; }
+
+  // 按优先级识别当前变换，命中即停
+  function classify(m) {
+    var a = m.a, b = m.b, c = m.c, d = m.d;
+    var det = a * d - b * c;
+    var m2a = a * a + b * c, m2b = a * b + b * d;
+    var m2c = a * c + c * d, m2d = b * c + d * d;
+
+    if (near(a, 1) && near0(b) && near0(c) && near(d, 1))
+      return { key: 'id', name: '恒等变换', text: '矩阵什么都没做，单位正方形原地不动，面积仍是 1。' };
+
+    if (near0(a) && near0(b) && near0(c) && near0(d))
+      return { key: 'zero', name: '零变换', text: '所有向量都被送到原点，面积归零，det = 0。' };
+
+    if (Math.abs(det) < EPS && near(m2a, a) && near(m2b, b) && near(m2c, c) && near(m2d, d))
+      return { key: 'proj', name: '投影', text: '平面被压到一条直线上，再作用一次也不会变；det = 0，不可逆。' };
+
+    if (Math.abs(det) < EPS && near0(m2a) && near0(m2b) && near0(m2c) && near0(m2d))
+      return { key: 'nil', name: '幂零变换', text: '一次压成一条线，两次压成原点；det = 0。' };
+
+    if (Math.abs(det) < EPS)
+      return { key: 'sing', name: '降维（不可逆）', text: '平行四边形塌成一条线，面积归零，变换不可逆。' };
+
+    if (near(det, 1) && near(a, d) && near(b, -c) && near(a * a + b * b, 1)) {
+      var th = Math.atan2(c, a) * 180 / Math.PI;
+      var t = th >= 0 ? '整体逆时针转了 ' + Math.round(th) + '°'
+                      : '整体顺时针转了 ' + Math.round(-th) + '°';
+      return { key: 'rot', name: '旋转', text: t + '，形状和面积都不变，det = 1。' };
+    }
+
+    if (near(det, -1) && near(a * a + c * c, 1) && near(b * b + d * d, 1) && near(a * b + c * d, 0))
+      return { key: 'ref', name: '镜像', text: '平面被翻了个面，面积不变，det = −1。' };
+
+    if (near(a, 1) && near(d, 1) && near(det, 1)) {
+      if (near0(c) && !near0(b))
+        return { key: 'shearH', name: '水平剪切', text: '横向被推斜，但底和高都没变，面积不变，det = 1。' };
+      if (near0(b) && !near0(c))
+        return { key: 'shearV', name: '垂直剪切', text: '纵向被推斜，但底和高都没变，面积不变，det = 1。' };
+    }
+
+    if (near0(b) && near0(c) && near(a, d)) {
+      var lam = a;
+      var t;
+      if (lam > 1) t = '两个方向同时放大 ' + fmt(lam) + ' 倍，面积放大 ' + fmt(lam * lam) + ' 倍。';
+      else if (lam > 0) t = '两个方向同时缩小到 ' + fmt(lam) + ' 倍，面积缩小到 ' + fmt(lam * lam) + ' 倍。';
+      else t = '两个方向同时缩放 ' + fmt(-lam) + ' 倍并旋转 180°，面积放大 ' + fmt(lam * lam) + ' 倍。';
+      return { key: 'uni', name: '均匀缩放', text: t };
+    }
+
+    if (near0(b) && near0(c)) {
+      var parts = [];
+      if (Math.abs(a - 1) >= EPS) parts.push('横向 ×' + fmt(a));
+      if (Math.abs(d - 1) >= EPS) parts.push('纵向 ×' + fmt(d));
+      var s = (parts.length ? parts.join('、') : '两个方向都不变') +
+              '，面积 = ' + fmt(Math.abs(det)) + '。';
+      if (a * d < 0) s += '负号说明有一个方向翻了面。';
+      return { key: 'diag', name: '坐标轴缩放', text: s };
+    }
+
+    if (near(b, c))
+      return { key: 'sym', name: '对称矩阵', text: 'b = c，矩阵对称：两个特征方向互相垂直，det 等于两个特征值之积。' };
+
+    return {
+      key: 'gen', name: '一般线性变换',
+      text: '面积变成原来的 ' + fmt(Math.abs(det)) + ' 倍；' + (det > 0 ? '定向不变。' : '定向翻转。')
+    };
+  }
+
+  function updateExplain(r) {
+    var now = performance.now();
+    if (r.key !== lastExplain.key) {
+      exNameEl.textContent = r.name;
+      exTextEl.textContent = r.text;
+      lastExplain.key = r.key;
+      lastExplain.text = r.text;
+      lastExplain.at = now;
+      return;
+    }
+    // 同类状态下数值会连续变化，节流写入，避免每帧重排
+    if (r.text !== lastExplain.text && now - lastExplain.at > 90) {
+      exTextEl.textContent = r.text;
+      lastExplain.text = r.text;
+      lastExplain.at = now;
+    }
+  }
+
+  function buildTasks() {
+    TASKS.forEach(function (t) {
+      var el = document.createElement('div');
+      el.className = 'task';
+      var tick = document.createElement('span');
+      tick.className = 'tick';
+      var label = document.createElement('span');
+      label.textContent = t.label;
+      el.appendChild(tick);
+      el.appendChild(label);
+      taskListEl.appendChild(el);
+      taskEls.push(el);
+      lastTaskState.push(null);
+    });
+  }
+
+  function updateTasks(det) {
+    var n = 0, names = [], i;
+    for (i = 0; i < TASKS.length; i++) {
+      var on = TASKS[i].test(M, det);
+      if (on) { n++; names.push(TASKS[i].label); }
+      if (on !== lastTaskState[i]) {
+        taskEls[i].classList.toggle('on', on);
+        lastTaskState[i] = on;
+      }
+    }
+    var c = n + ' / ' + TASKS.length;
+    if (c !== lastCount) { tcountEl.textContent = c; lastCount = c; }
+    var mini = '任务 ' + n + '/' + TASKS.length + (names.length ? ' · 已达成：' + names.join('、') : '');
+    if (mini !== lastMini) { taskMiniEl.textContent = mini; lastMini = mini; }
+  }
+
   /* ---------------- UI 同步 ---------------- */
   function syncUI() {
     ['a', 'b', 'c', 'd'].forEach(function (k) {
@@ -631,9 +874,38 @@ input[type=range]:active::-webkit-slider-thumb{background:var(--ink)}
 
     areaEl.textContent = '×' + fmt(Math.abs(det));
 
+    // 特征值：λ = (tr ± √(tr²−4det)) / 2
+    var tr = M.a + M.d;
+    var disc = tr * tr - 4 * det;
+    var eigText;
+    if (disc > 1e-9) {
+      var sq = Math.sqrt(disc);
+      eigText = 'λ ' + fmt((tr + sq) / 2) + ' · ' + fmt((tr - sq) / 2);
+    } else if (disc < -1e-9) {
+      eigText = 'λ ' + fmt(tr / 2) + ' ± ' + fmt(Math.sqrt(-disc) / 2) + 'i';
+    } else {
+      eigText = 'λ ' + fmt(tr / 2) + '（重根）';
+    }
+    if (eigText !== lastEig) { eigEl.textContent = eigText; lastEig = eigText; }
+
+    // det 标尺（范围 −4 … +4）
+    var gp = (clamp(det, -4, 4) + 4) / 8 * 100;
+    if (Math.abs(gp - lastGauge) > 0.15) {
+      gMarkEl.style.left = gp.toFixed(1) + '%';
+      lastGauge = gp;
+    }
+    var negSign = det < 0;
+    if (negSign !== lastNeg) {
+      gMarkEl.classList.toggle('neg', negSign);
+      lastNeg = negSign;
+    }
+
     var av = applyM(V.x, V.y);
     var ang = angleBetween(V.x, V.y, av[0], av[1]);
     angleEl.textContent = (ang === null) ? '—' : ang.toFixed(1) + '°';
+
+    updateExplain(classify(M));
+    updateTasks(det);
   }
 
   /* ---------------- 动画 ---------------- */
@@ -861,6 +1133,7 @@ input[type=range]:active::-webkit-slider-thumb{background:var(--ink)}
     presetsEl.appendChild(b);
   });
 
+  buildTasks();
   syncUI();
   if (q.get('start') === '1') {
     showDemo(true);
